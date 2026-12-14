@@ -5,6 +5,7 @@ import { reduce, type Action } from "./reducer";
 import { playSound, type SoundName } from "./sound";
 import { SAVE_KEY, clearStorage, loadFromStorage, saveToStorage } from "@/lib/storage/save";
 import type { GameEvent, GameState, Lang } from "./types";
+import { clearIdentity } from "@/lib/leaderboard/client";
 
 /**
  * Client-side game store, consumed with React's useSyncExternalStore.
@@ -158,6 +159,7 @@ function start() {
 
 export function resetProgress(): void {
   clearStorage();
+  clearIdentity();
   dispatch({ type: "RESET", now: Date.now() });
   persist(true);
 }

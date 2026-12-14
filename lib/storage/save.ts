@@ -7,6 +7,7 @@ import { emptyCounters } from "@/lib/missions/missions";
 import { MAX_SKILL_RANK } from "@/lib/simulation/business";
 import { MAX_PLAYER_LEVEL } from "@/lib/progression/levels";
 import { createBusinessState, createInitialState, SAVE_VERSION } from "@/lib/game/state";
+import { cleanName, isValidName } from "@/lib/game/names";
 import type { BusinessState, Counters, GameState, HistoryPoint, OfflineReport, SkillId } from "@/lib/game/types";
 
 export const SAVE_KEY = "empirivo.save";
@@ -57,6 +58,10 @@ function business(id: (typeof BUSINESS_IDS)[number], v: unknown): BusinessState 
     level: int(v.level, 1, 1, cfg.maxLevel),
     employees: int(v.employees, 0, 0, cfg.maxEmployees),
     price: num(v.price, cfg.defaultPrice, cfg.minPrice, cfg.maxPrice),
+    customName: (() => {
+      const n = cleanName(v.customName);
+      return isValidName(n) ? n : "";
+    })(),
     upgrades: Object.fromEntries(cfg.upgrades.map((u) => [u.id, int(ups[u.id], 0, 0, u.maxLevel)])),
     campaign,
     lastCampaignResult: isObj(r)
@@ -137,6 +142,7 @@ export function sanitizeState(raw: unknown, now: number): GameState {
 
   return {
     version: SAVE_VERSION,
+    playerName: isValidName(cleanName(raw.playerName)) ? cleanName(raw.playerName) : "",
     coins: num(raw.coins, d.coins),
     gems: int(raw.gems, d.gems),
     xp: num(raw.xp, 0),

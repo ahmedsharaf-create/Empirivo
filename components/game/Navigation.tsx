@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, GraduationCap, ListChecks, Target, UserRound, type LucideIcon } from "lucide-react";
+import { Building2, GraduationCap, ListChecks, Target, Trophy, UserRound, type LucideIcon } from "lucide-react";
 import { useGame, useI18n } from "@/lib/game/hooks";
 import { readyMissionCount } from "@/lib/missions/missions";
 import type { TranslationKey } from "@/lib/localization";
@@ -13,6 +13,7 @@ const ITEMS: { href: string; key: TranslationKey; icon: LucideIcon }[] = [
   { href: "/academy", key: "nav.academy", icon: GraduationCap },
   { href: "/challenges", key: "nav.challenges", icon: Target },
   { href: "/missions", key: "nav.missions", icon: ListChecks },
+  { href: "/rankings", key: "nav.rankings", icon: Trophy },
   { href: "/profile", key: "nav.profile", icon: UserRound },
 ];
 

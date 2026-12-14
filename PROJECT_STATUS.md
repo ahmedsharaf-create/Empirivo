@@ -1,10 +1,13 @@
 # Empirivo: Business Tycoon — Project Status
 
-_Last updated: Milestone 7 (per-hour economy + expanded Academy; checks: tsc, eslint, 39 unit tests, build, Playwright smoke)_
+_Last updated: Milestone 8 (10 challenges, custom names, online rankings; checks: tsc, eslint, 58 unit tests, build, Playwright smoke)_
 
 ## Environment
 - Node.js 22, npm 10. Next.js 16.5 (App Router, `cacheComponents`), React 19.3, TypeScript 5,
-  Tailwind CSS 4, Lucide React, Vitest 5. No backend, no environment variables.
+  Tailwind CSS 4, Lucide React, Vitest 5.
+- Rankings backend: Supabase (free plan), project `pyramids-express-demo` (shared with another app,
+  isolated in its own `empirivo` schema). Vercel env vars (server-only): `EMPIRIVO_SUPABASE_URL`,
+  `EMPIRIVO_SUPABASE_KEY` (publishable key). Without them the game works and Rankings says "not available".
 
 ## Milestones
 - [x] **M0 Inspect & plan**: empty directory, scaffolded with create-next-app.
@@ -16,15 +19,21 @@ _Last updated: Milestone 7 (per-hour economy + expanded Academy; checks: tsc, es
   every 5 s, tab hide), offline earnings (8 h cap), XP/levels, daily missions, 10 achievements.
 - [x] **M4 Education & challenges**: 8 Academy lessons (explanation, key points, formula, example,
   common mistake, 4 practice questions each, best first-try score, practice again), calculators,
-  skill points + skills, 3 challenges.
+  skill points + skills, 10 challenges.
 - [x] **M5 Localization & polish**: full Arabic translation, RTL layout, Arabic-Indic digits,
   toasts, synthesised sound effects, reduced-motion support, unit tests.
 - [x] **M6 Build & deploy**: tests/lint/typecheck/build pass locally and on Vercel. See "Deployment" below.
+- [x] **M7 Per-hour economy + Academy v2**: all rates per hour; 8 lessons with 4 practice questions each.
+- [x] **M8 Challenges, names, rankings**: 7 new challenges (competitor, rent rise, premium brand, holiday
+  rush, lean budget, wage rise, market leader) with market conditions, difficulty and related lesson;
+  players name each business and their empire; Rankings page with weekly league (resets Monday 00:00 UTC),
+  country and all-time boards, scored on lifetime profit earned.
 
 ## Quality checks (latest run)
-- `npm test`: 37/37 passing (economy formulas, simulation, reducer, unlocks, offline earnings,
+- `npm test`: 58/58 passing (incl. every challenge is solvable and fails at its start, names, rankings helpers) (economy formulas, simulation, reducer, unlocks, offline earnings,
   save validation/corruption, missions reset, challenges, localization parity).
-- `npm run lint`, `npm run typecheck`: clean. `npm run build`: success, all routes static.
+- `npm run lint`, `npm run typecheck`: clean. `npm run build`: success, all pages static, `/api/leaderboard` dynamic.
+- Supabase functions tested with temporary rows (insert, wrong token, throttle, impossible score, name cleaning, weekly/country boards), then deleted.
 - Browser play-through (Playwright, dev + production server, 390px): idle income, upgrade,
   hire, price change, campaign, insufficient-funds message, lesson, challenge win, mission claim,
   achievements, reload persistence, offline popup with 8 h cap, Arabic RTL, no horizontal overflow
@@ -41,7 +50,17 @@ _Last updated: Milestone 7 (per-hour economy + expanded Academy; checks: tsc, es
 - **Skill Points / XP** come only from lessons, missions, challenges and gameplay; nothing sells them.
   Gems can only double offline earnings.
 
+- **Rankings**: the browser never talks to Supabase. `/api/leaderboard` (Vercel function) calls two
+  `SECURITY DEFINER` functions (`public.empirivo_submit`, `public.empirivo_leaderboard`); the table
+  `empirivo.players` is in an unexposed schema with RLS on and no policies. Each device has a random
+  id + secret token (stored hashed). Country comes from Vercel's `x-vercel-ip-country` header.
+  Sanity checks: names cleaned (2–20 chars), totals never decrease, one update per 10 s, and a total
+  can't grow faster than 300k coins/hour of real time (2× the best possible empire, to allow
+  gem-doubled offline earnings). SQL: `supabase/migrations/20261214_empirivo_leaderboard.sql`.
+
 ## Known limitations
+- Rankings are client-reported: the checks stop impossible scores, not a determined cheater who stays
+  under the limits. Names are not filtered for offensive words. Progress is per device (no accounts).
 - Two open tabs of the game write to the same save; the last tab to save wins.
 - Sound plays only after the first user interaction (browser autoplay rules).
 - No cloud save or accounts (out of scope for the demo).

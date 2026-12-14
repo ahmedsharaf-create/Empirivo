@@ -13,7 +13,8 @@ import {
   type TranslationKey,
 } from "@/lib/localization";
 import { getServerSnapshot, getSnapshot, subscribe, type Snapshot } from "./store";
-import type { Lang, LocalizedText } from "./types";
+import { BUSINESSES } from "@/data/businesses";
+import type { BusinessId, Lang, LocalizedText } from "./types";
 
 /** Current game snapshot; null until the save has been loaded on the client. */
 export function useSnapshot(): Snapshot | null {
@@ -36,6 +37,8 @@ export interface I18n {
   pct: (n: number, decimals?: number) => string;
   price: (n: number) => string;
   duration: (sec: number) => string;
+  /** A business's display name: the player's custom name, or the default. */
+  bname: (id: BusinessId) => string;
 }
 
 export function useI18n(): I18n {
@@ -51,6 +54,7 @@ export function useI18n(): I18n {
     pct: (n, d = 0) => formatPercent(n, lang, d),
     price: (n) => formatPrice(n, lang),
     duration: (s) => formatDuration(s, lang),
+    bname: (id) => snap?.game.businesses[id].customName || pick(lang, BUSINESSES[id].name),
   };
 }
 

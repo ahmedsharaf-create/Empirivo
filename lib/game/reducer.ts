@@ -15,6 +15,7 @@ import {
   upgradeCost,
 } from "@/lib/simulation/business";
 import { calculateOffline } from "./offline";
+import { cleanName, isValidName } from "./names";
 import { createInitialState } from "./state";
 import type { BusinessId, BusinessState, CounterKey, GameEvent, GameState, Lang, SkillId } from "./types";
 
@@ -45,6 +46,8 @@ export type Action =
   | { type: "SPEND_SKILL"; skill: SkillId }
   | { type: "SET_LANG"; lang: Lang }
   | { type: "SET_SOUND"; sound: boolean }
+  | { type: "RENAME_BUSINESS"; businessId: BusinessId; name: string }
+  | { type: "SET_PLAYER_NAME"; name: string }
   | { type: "RESET"; now: number };
 
 export interface ReduceResult {
@@ -384,6 +387,29 @@ function apply(state: GameState, action: Action): ReduceResult {
 
     case "SET_LANG":
       return { state: { ...state, settings: { ...state.settings, lang: action.lang } }, events };
+
+    case "RENAME_BUSINESS": {
+      const b = state.businesses[action.businessId];
+      if (!b) return { state, events };
+      const name = cleanName(action.name);
+      // An empty name restores the default; anything else must be a valid name.
+      if (name && !isValidName(name)) {
+        events.push({ kind: "error", key: "toast.nameInvalid" });
+        return { state, events };
+      }
+      events.push({ kind: "success", key: "toast.renamed" });
+      return { state: { ...state, businesses: { ...state.businesses, [action.businessId]: { ...b, customName: name } } }, events };
+    }
+
+    case "SET_PLAYER_NAME": {
+      const name = cleanName(action.name);
+      if (!isValidName(name)) {
+        events.push({ kind: "error", key: "toast.nameInvalid" });
+        return { state, events };
+      }
+      events.push({ kind: "success", key: "toast.playerNamed" });
+      return { state: { ...state, playerName: name }, events };
+    }
 
     case "SET_SOUND":
       return { state: { ...state, settings: { ...state.settings, sound: action.sound } }, events };

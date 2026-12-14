@@ -23,7 +23,10 @@ solve business challenges. English and Arabic (full RTL) are supported.
   key points, formula, worked example, a common management mistake, an optional calculator and
   4 practice questions; first-try score is tracked and lessons can be practised again. Rewards
   (XP + Skill Points, which can never be bought). Skill Points unlock business skills.
-- **3 challenges**: one-day café simulations with measurable goals.
+- **10 challenges**: one-day café simulations with measurable goals, changing market conditions
+  (competitor, rent rise, holiday rush, wage rise...), difficulty levels and a link to the related lesson.
+- **Your names**: rename each business and choose an empire name.
+- **Rankings**: weekly league, country and all-time boards against real players (lifetime profit earned).
 - **Daily missions**, **10 achievements**, player levels and XP.
 - **Settings**: language, sound on/off (synthesised Web Audio, no files), reset progress.
 
@@ -81,7 +84,13 @@ Players can reset progress from **Settings → Reset progress**.
 
 ## Deploying to Vercel
 
-The app is a standard Next.js project and needs no configuration.
+The app is a standard Next.js project. The game itself needs no configuration; the online Rankings
+need two server-side environment variables (never `NEXT_PUBLIC_`):
+
+- `EMPIRIVO_SUPABASE_URL`: your Supabase project URL
+- `EMPIRIVO_SUPABASE_KEY`: its publishable (anon) key
+
+Apply `supabase/migrations/20261214_empirivo_leaderboard.sql` to that project first.
 
 **Option A — Git import (recommended):** push this folder to a GitHub repository, then in Vercel
 choose **Add New → Project**, import the repository, keep the detected *Next.js* preset and deploy.

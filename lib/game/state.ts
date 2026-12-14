@@ -9,6 +9,7 @@ export const STARTING = { coins: 500, gems: 10, level: 1, xp: 0 } as const;
 export function createBusinessState(id: BusinessId): BusinessState {
   const cfg = BUSINESSES[id];
   return {
+    customName: "",
     unlocked: cfg.unlock === null,
     level: 1,
     employees: 0,
@@ -25,6 +26,7 @@ export function createBusinessState(id: BusinessId): BusinessState {
 export function createInitialState(now: number): GameState {
   return {
     version: SAVE_VERSION,
+    playerName: "",
     coins: STARTING.coins,
     gems: STARTING.gems,
     xp: STARTING.xp,

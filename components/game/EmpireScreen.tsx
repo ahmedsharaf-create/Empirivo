@@ -15,7 +15,7 @@ import { CoinIcon } from "@/components/ui/icons";
 
 function BusinessCard({ id, onOpen }: { id: BusinessId; onOpen: () => void }) {
   const { game } = useGame();
-  const { t, l, coins, num } = useI18n();
+  const { t, coins, num, bname } = useI18n();
   const cfg = BUSINESSES[id];
   const b = game.businesses[id];
   const ready = !b.unlocked && isRequirementMet(game, id);
@@ -36,7 +36,7 @@ function BusinessCard({ id, onOpen }: { id: BusinessId; onOpen: () => void }) {
         {b.unlocked ? <TrendingUp className="size-6" /> : ready ? <Sparkles className="size-6" /> : <Lock className="size-5" />}
       </div>
       <div className="min-w-0 flex-1">
-        <div className="font-extrabold leading-tight">{l(cfg.name)}</div>
+        <div className="truncate font-extrabold leading-tight">{bname(id)}</div>
         {m ? (
           <div className="text-xs font-bold text-navy-soft">
             {t("dash.level", { level: num(b.level) })} · {t(`status.${m.status}` as TranslationKey)}
@@ -47,7 +47,7 @@ function BusinessCard({ id, onOpen }: { id: BusinessId; onOpen: () => void }) {
               ? t("city.openFor", { cost: coins(cfg.openCost) })
               : req?.type === "playerLevel"
                 ? t("city.reqPlayer", { level: num(req.level) })
-                : t("city.reqBusiness", { business: l(BUSINESSES[req?.businessId ?? "coffee"].name), level: num(req?.level ?? 0) })}
+                : t("city.reqBusiness", { business: bname(req?.businessId ?? "coffee"), level: num(req?.level ?? 0) })}
           </div>
         )}
       </div>

@@ -63,10 +63,12 @@ export function formatPrice(n: number, lang: Lang): string {
 /** Duration like "2h 5m" / "45s" in the current language. */
 export function formatDuration(totalSeconds: number, lang: Lang): string {
   const s = Math.max(0, Math.floor(Number.isFinite(totalSeconds) ? totalSeconds : 0));
-  const h = Math.floor(s / 3600);
+  const d = Math.floor(s / 86400);
+  const h = Math.floor((s % 86400) / 3600);
   const m = Math.floor((s % 3600) / 60);
   const sec = s % 60;
   const f = (k: TranslationKey, v: number) => translate(lang, k, { n: formatNumber(v, lang) });
+  if (d > 0) return h > 0 ? `${f("time.d", d)} ${f("time.h", h)}` : f("time.d", d);
   if (h > 0) return m > 0 ? `${f("time.h", h)} ${f("time.m", m)}` : f("time.h", h);
   if (m > 0) return sec > 0 ? `${f("time.m", m)} ${f("time.s", sec)}` : f("time.m", m);
   return f("time.s", sec);

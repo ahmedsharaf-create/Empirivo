@@ -118,6 +118,8 @@ export interface LessonProgress {
 }
 
 export interface BusinessState {
+  /** Name chosen by the player ("" = default name). */
+  customName: string;
   unlocked: boolean;
   level: number;
   employees: number;
@@ -165,6 +167,8 @@ export interface Settings {
 
 export interface GameState {
   version: number;
+  /** Empire / player name shown in rankings ("" = not chosen yet). */
+  playerName: string;
   coins: number;
   gems: number;
   xp: number;

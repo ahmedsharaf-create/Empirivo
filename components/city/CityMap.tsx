@@ -2,7 +2,6 @@
 
 import type { ReactNode } from "react";
 import { Lock, Sparkles } from "lucide-react";
-import { BUSINESSES } from "@/data/businesses";
 import { useGame, useI18n } from "@/lib/game/hooks";
 import { isRequirementMet } from "@/lib/game/reducer";
 import { metricsOf } from "@/lib/game/selectors";
@@ -98,8 +97,7 @@ function BuildingGroup({ id, onSelect }: { id: BusinessId; onSelect: (id: Busine
 
 function BuildingLabel({ id, onSelect }: { id: BusinessId; onSelect: (id: BusinessId) => void }) {
   const { game, tick } = useGame();
-  const { t, l, coins, num } = useI18n();
-  const cfg = BUSINESSES[id];
+  const { t, coins, num, bname } = useI18n();
   const b = game.businesses[id];
   const [gx, gy, gz] = LABEL_AT[id];
   const pos = isoPercent(gx, gy, gz);
@@ -126,7 +124,7 @@ function BuildingLabel({ id, onSelect }: { id: BusinessId; onSelect: (id: Busine
         }`}
       >
         {!b.unlocked && (ready ? <Sparkles className="size-4" /> : <Lock className="size-3.5" />)}
-        <span>{l(cfg.name)}</span>
+        <span className="max-w-[9rem] truncate">{bname(id)}</span>
         {b.unlocked ? (
           <span className="rounded-full bg-growth px-1.5 text-[11px] text-navy">{t("hud.level", { level: num(b.level) })}</span>
         ) : (

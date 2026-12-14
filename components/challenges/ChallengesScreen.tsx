@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, CheckCircle2, Lightbulb, Play, RotateCcw, Target, XCircle } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, BookOpen, CheckCircle2, Flame, Lightbulb, Play, RotateCcw, Store, Target, XCircle } from "lucide-react";
+import { LESSONS } from "@/data/lessons";
 import { CHALLENGES, SCENARIO, type ChallengeConfig, type ChallengeControl, type ChallengeDecisions, type ChallengeMetric } from "@/data/challenges";
 import { dispatch } from "@/lib/game/store";
 import { useGame, useI18n, withGame } from "@/lib/game/hooks";
@@ -56,7 +58,9 @@ function ChallengeRunner({ ch, onBack }: { ch: ChallengeConfig; onBack: () => vo
   const [result, setResult] = useState<ReturnType<typeof evaluateChallenge> | null>(null);
   const [wasCompleted] = useState(!!game.challenges[ch.id]?.completed);
   const progress = game.challenges[ch.id];
-  const preview = simulateChallengeDay(d);
+  const preview = simulateChallengeDay(d, ch.market);
+  const lesson = ch.lesson ? LESSONS.find((x) => x.id === ch.lesson) : undefined;
+  const market = { ...SCENARIO, ...ch.market };
 
   const update = (patch: Partial<ChallengeDecisions>) => {
     setD((prev) => ({ ...prev, ...patch }));
@@ -69,7 +73,7 @@ function ChallengeRunner({ ch, onBack }: { ch: ChallengeConfig; onBack: () => vo
     dispatch({ type: "CHALLENGE_ATTEMPT", challengeId: ch.id, score: r.score, success: r.success });
   };
 
-  const fmt = (m: ChallengeMetric, v: number) => (m === "quality" ? pct(v) : m === "served" ? num(v) : coins(v));
+  const fmt = (m: ChallengeMetric, v: number) => (m === "quality" || m === "margin" ? pct(v) : m === "served" ? num(v) : coins(v));
 
   const controls: Record<ChallengeControl, React.ReactNode> = {
     price: (
@@ -92,6 +96,7 @@ function ChallengeRunner({ ch, onBack }: { ch: ChallengeConfig; onBack: () => vo
     { k: "ch.m.expenses", v: coins(shown.expenses) },
     { k: "ch.m.profit", v: coins(shown.profit) },
     { k: "ch.m.quality", v: pct(shown.quality) },
+    { k: "ch.m.margin", v: pct(shown.margin) },
   ];
 
   return (
@@ -116,6 +121,32 @@ function ChallengeRunner({ ch, onBack }: { ch: ChallengeConfig; onBack: () => vo
           <Pill className="bg-growth-light text-navy"><GemIcon className="size-4" />{num(ch.reward.gems)}</Pill>
           {progress && <span className="ms-auto text-cream/70">{t("ch.attempts", { n: num(progress.attempts) })}</span>}
         </div>
+      </Card>
+
+      <Card className="p-4">
+        <h2 className="mb-2 flex items-center gap-2 font-extrabold">
+          <Store className="size-5 text-growth-dark" /> {t("ch.market")}
+        </h2>
+        <dl className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
+          {(
+            [
+              ["ch.mkt.customers", t("ch.perDay", { n: num(market.baseCustomers) }), ch.market?.baseCustomers],
+              ["ch.mkt.rent", coins(market.rent), ch.market?.rent],
+              ["ch.mkt.salary", coins(market.salary), ch.market?.salary],
+              ["ch.mkt.fairPrice", price(market.referencePrice), ch.market?.referencePrice],
+            ] as const
+          ).map(([k, v, changed]) => (
+            <div key={k} className={`rounded-xl p-2.5 ${changed !== undefined ? "bg-gold-light ring-2 ring-gold" : "bg-navy/5"}`}>
+              <dt className="text-[11px] font-bold text-navy-soft">{t(k)}</dt>
+              <dd className="font-extrabold tabular-nums">{v}</dd>
+            </div>
+          ))}
+        </dl>
+        {lesson && (
+          <Link href="/academy" className="mt-3 flex w-fit items-center gap-1.5 rounded-full bg-violet/10 px-3 py-1.5 text-sm font-bold text-violet hover:bg-violet/20">
+            <BookOpen className="size-4" /> {t("ch.relatedLesson", { title: l(lesson.title) })}
+          </Link>
+        )}
       </Card>
 
       <div className="grid gap-4 md:grid-cols-2">
@@ -187,6 +218,12 @@ function ChallengesScreenInner() {
       <header>
         <h1 className="text-3xl font-extrabold">{t("ch.title")}</h1>
         <p className="font-medium text-navy-soft">{t("ch.subtitle")}</p>
+        <div className="mt-2 max-w-sm">
+          <div className="mb-1 text-sm font-bold">
+            {t("ch.progress", { done: num(CHALLENGES.filter((c) => game.challenges[c.id]?.completed).length), total: num(CHALLENGES.length) })}
+          </div>
+          <ProgressBar value={CHALLENGES.filter((c) => game.challenges[c.id]?.completed).length / CHALLENGES.length} label={t("ch.title")} />
+        </div>
       </header>
       <ul className="grid gap-3 md:grid-cols-3">
         {CHALLENGES.map((c, i) => {
@@ -195,7 +232,14 @@ function ChallengesScreenInner() {
             <li key={c.id}>
               <Card className="flex h-full flex-col gap-3 p-4">
                 <div className="flex items-center justify-between">
-                  <span className="grid size-11 place-items-center rounded-2xl bg-gold-light text-lg font-extrabold">{num(i + 1)}</span>
+                  <span className="flex items-center gap-2">
+                    <span className="grid size-11 place-items-center rounded-2xl bg-gold-light text-lg font-extrabold">{num(i + 1)}</span>
+                    <span className="flex items-center text-coral" aria-label={t(`ch.diff.${c.difficulty}` as TranslationKey)} title={t(`ch.diff.${c.difficulty}` as TranslationKey)}>
+                      {Array.from({ length: c.difficulty }, (_, k) => (
+                        <Flame key={k} className="size-4" />
+                      ))}
+                    </span>
+                  </span>
                   <Pill className={p?.completed ? "bg-growth text-navy" : "bg-navy/8"}>
                     {p?.completed ? t("ch.completed") : p ? t("ch.inProgress", { n: num(Math.round(p.bestScore * 100)) }) : t("ch.notStarted")}
                   </Pill>

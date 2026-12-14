@@ -8,6 +8,7 @@ import { BottomNav, SideNav } from "./Navigation";
 import { Toasts } from "./Toasts";
 import { OfflineModal } from "./OfflineModal";
 import { SettingsModal } from "./SettingsModal";
+import { ScoreSync } from "@/components/rankings/ScoreSync";
 
 function Splash() {
   return (
@@ -51,6 +52,7 @@ export function GameShell({ children }: { children: ReactNode }) {
         </main>
       </div>
       <BottomNav />
+      <ScoreSync />
       <Toasts />
       <OfflineModal />
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />

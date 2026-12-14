@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { BarChart3, Gauge, LayoutDashboard, Megaphone, Tag, Users, Lock, Sparkles, type LucideIcon } from "lucide-react";
+import { BarChart3, Gauge, LayoutDashboard, Megaphone, Pencil, Tag, Users, Lock, Sparkles, type LucideIcon } from "lucide-react";
 import { BUSINESSES } from "@/data/businesses";
 import { dispatch } from "@/lib/game/store";
 import { useGame, useI18n } from "@/lib/game/hooks";
 import { isRequirementMet } from "@/lib/game/reducer";
+import { cleanName, isValidName, NAME_MAX, NAME_MIN } from "@/lib/game/names";
 import type { BusinessId } from "@/lib/game/types";
 import type { TranslationKey } from "@/lib/localization";
 import { Button, Modal, Pill, ProgressBar } from "@/components/ui/primitives";
@@ -25,7 +26,7 @@ const TABS: { id: TabId; key: TranslationKey; icon: LucideIcon }[] = [
 
 function LockedPreview({ id }: { id: BusinessId }) {
   const { game } = useGame();
-  const { t, l, num, coins, price } = useI18n();
+  const { t, num, coins, price, bname } = useI18n();
   const cfg = BUSINESSES[id];
   const req = cfg.unlock!;
   const ready = isRequirementMet(game, id);
@@ -33,7 +34,7 @@ function LockedPreview({ id }: { id: BusinessId }) {
   const reqText =
     req.type === "playerLevel"
       ? t("city.reqPlayer", { level: num(req.level) })
-      : t("city.reqBusiness", { business: l(BUSINESSES[req.businessId ?? "coffee"].name), level: num(req.level) });
+      : t("city.reqBusiness", { business: bname(req.businessId ?? "coffee"), level: num(req.level) });
 
   return (
     <div className="flex flex-col gap-4">
@@ -78,11 +79,61 @@ function LockedPreview({ id }: { id: BusinessId }) {
   );
 }
 
+function RenameForm({ id, onDone }: { id: BusinessId; onDone: () => void }) {
+  const { game } = useGame();
+  const { t, l } = useI18n();
+  const [value, setValue] = useState(game.businesses[id].customName);
+  const clean = cleanName(value);
+  const valid = clean === "" || isValidName(clean);
+
+  const save = (name: string) => {
+    dispatch({ type: "RENAME_BUSINESS", businessId: id, name });
+    onDone();
+  };
+
+  return (
+    <form
+      className="mb-4 flex flex-col gap-2 rounded-2xl bg-gold-light p-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (valid) save(clean);
+      }}
+    >
+      <label htmlFor="biz-name" className="text-sm font-extrabold">
+        {t("name.businessLabel")}
+      </label>
+      <input
+        id="biz-name"
+        value={value}
+        maxLength={NAME_MAX + 10}
+        autoFocus
+        dir="auto"
+        placeholder={l(BUSINESSES[id].name)}
+        onChange={(e) => setValue(e.target.value)}
+        className="min-h-11 rounded-xl border-2 border-navy/15 bg-paper px-3 font-bold outline-none focus:border-navy"
+        data-testid="business-name-input"
+      />
+      <p className={`text-xs font-semibold ${valid ? "text-navy-soft" : "text-coral"}`}>{t("name.rules", { min: NAME_MIN, max: NAME_MAX })}</p>
+      <div className="flex gap-2">
+        <Button type="submit" className="flex-1" disabled={!valid} data-testid="save-business-name">
+          {t("name.save")}
+        </Button>
+        {game.businesses[id].customName && (
+          <Button type="button" variant="soft" onClick={() => save("")}>
+            {t("name.useDefault")}
+          </Button>
+        )}
+      </div>
+    </form>
+  );
+}
+
 /** Business management drawer (bottom sheet on phones, side drawer on desktop). */
 export function BusinessDashboard({ id, onClose }: { id: BusinessId | null; onClose: () => void }) {
   const { game } = useGame();
-  const { t, l, num } = useI18n();
+  const { t, l, num, bname } = useI18n();
   const [tab, setTab] = useState<TabId>("overview");
+  const [renaming, setRenaming] = useState(false);
   const b = id ? game.businesses[id] : null;
 
   const select = (next: TabId) => {
@@ -92,7 +143,20 @@ export function BusinessDashboard({ id, onClose }: { id: BusinessId | null; onCl
 
   const title = id ? (
     <span className="flex flex-wrap items-center gap-2">
-      {l(BUSINESSES[id].name)}
+      <span className="min-w-0 break-words">{bname(id)}</span>
+      {b?.unlocked && (
+        <button
+          type="button"
+          onClick={() => setRenaming((r) => !r)}
+          className="grid size-9 place-items-center rounded-full bg-navy/5 text-navy-soft hover:bg-navy/10"
+          aria-label={t("name.renameBusiness")}
+          title={t("name.renameBusiness")}
+          data-testid="rename-business"
+        >
+          <Pencil className="size-4" />
+        </button>
+      )}
+      {b?.customName && <span className="w-full text-sm font-semibold text-navy-soft">{l(BUSINESSES[id].name)}</span>}
       {b?.unlocked && <Pill className="bg-growth text-navy">{t("dash.level", { level: num(b.level) })}</Pill>}
     </span>
   ) : null;
@@ -102,6 +166,7 @@ export function BusinessDashboard({ id, onClose }: { id: BusinessId | null; onCl
       open={!!id}
       onClose={() => {
         setTab("overview");
+        setRenaming(false);
         onClose();
       }}
       title={title}
@@ -109,6 +174,7 @@ export function BusinessDashboard({ id, onClose }: { id: BusinessId | null; onCl
       closeLabel={t("dash.close")}
     >
       {id && b && !b.unlocked && <LockedPreview id={id} />}
+      {id && b?.unlocked && renaming && <RenameForm key={id} id={id} onDone={() => setRenaming(false)} />}
       {id && b?.unlocked && (
         <div>
           <div role="tablist" aria-label={t("dash.tabs")} className="no-scrollbar -mx-1 mb-4 flex gap-1.5 overflow-x-auto px-1 pb-1">

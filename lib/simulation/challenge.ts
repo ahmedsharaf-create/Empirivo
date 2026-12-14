@@ -1,4 +1,4 @@
-import { SCENARIO, type ChallengeConfig, type ChallengeDecisions, type ChallengeMetric } from "@/data/challenges";
+import { SCENARIO, type ChallengeConfig, type ChallengeDecisions, type ChallengeMetric, type MarketConditions } from "@/data/challenges";
 import { clamp, cogs, operatingProfit, grossProfit, priceDemandFactor, revenue, safe } from "@/lib/economy/formulas";
 
 export interface ChallengeOutcome {
@@ -12,6 +12,7 @@ export interface ChallengeOutcome {
   expenses: number; // all costs: COGS + operating expenses
   profit: number;
   quality: number; // 0..100 service quality score
+  margin: number; // 0..100 profit as % of revenue
 }
 
 /**
@@ -19,24 +20,25 @@ export interface ChallengeOutcome {
  * quality = 50% "did customers get served" + 50% "how good were the ingredients".
  * Low-quality ingredients also make fewer people want to come.
  */
-export function simulateChallengeDay(d: ChallengeDecisions): ChallengeOutcome {
+export function simulateChallengeDay(d: ChallengeDecisions, market: MarketConditions = {}): ChallengeOutcome {
+  const M = { ...SCENARIO, ...market };
   const price = clamp(d.price, SCENARIO.minPrice, SCENARIO.maxPrice);
   const staff = clamp(Math.round(d.staff), 0, SCENARIO.maxStaff);
   const mk = SCENARIO.marketing[clamp(Math.round(d.marketing), 0, SCENARIO.marketing.length - 1)];
   const sup = SCENARIO.supplier[clamp(Math.round(d.supplier), 0, SCENARIO.supplier.length - 1)];
 
   const demand =
-    SCENARIO.baseCustomers *
-    priceDemandFactor(price, SCENARIO.referencePrice) *
+    M.baseCustomers *
+    priceDemandFactor(price, M.referencePrice) *
     (1 + mk.boost) *
     (0.5 + 0.5 * sup.quality);
-  const capacity = SCENARIO.ownerCapacity + staff * SCENARIO.capacityPerStaff;
+  const capacity = M.ownerCapacity + staff * M.capacityPerStaff;
   const served = Math.min(demand, capacity);
 
   const rev = revenue(served, price);
   const goods = cogs(served, sup.unitCost);
-  const salaries = staff * SCENARIO.salary;
-  const opex = SCENARIO.rent + salaries + mk.cost;
+  const salaries = staff * M.salary;
+  const opex = M.rent + salaries + mk.cost;
   const profit = operatingProfit(grossProfit(rev, goods), opex);
   const serviceLevel = demand > 0 ? served / demand : 1;
 
@@ -47,10 +49,11 @@ export function simulateChallengeDay(d: ChallengeDecisions): ChallengeOutcome {
     cogs: goods,
     salaries,
     marketingCost: mk.cost,
-    rent: SCENARIO.rent,
+    rent: M.rent,
     expenses: safe(goods + opex),
     profit,
     quality: safe(100 * (0.5 * serviceLevel + 0.5 * sup.quality)),
+    margin: rev > 0 ? safe((100 * profit) / rev) : 0,
   };
 }
 
@@ -69,7 +72,7 @@ export interface ObjectiveStatus {
 }
 
 export function evaluateChallenge(config: ChallengeConfig, d: ChallengeDecisions) {
-  const outcome = simulateChallengeDay(d);
+  const outcome = simulateChallengeDay(d, config.market);
   const objectives: ObjectiveStatus[] = config.objectives.map((ob) => {
     const value = metricValue(outcome, ob.metric);
     const met = ob.kind === "min" ? value >= ob.target : value <= ob.target;
