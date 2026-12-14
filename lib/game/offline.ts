@@ -26,11 +26,11 @@ export function calculateOffline(state: GameState, now: number): OfflineReport |
   const elapsed = safeElapsedSeconds(state.lastActive, now);
   if (elapsed < OFFLINE_MIN_SECONDS) return null;
   const seconds = Math.min(elapsed, OFFLINE_CAP_SECONDS);
-  let perSecond = 0;
+  let perHour = 0;
   for (const id of BUSINESS_IDS) {
     const b = state.businesses[id];
     if (!b.unlocked) continue;
-    perSecond += Math.max(0, computeMetrics(BUSINESSES[id], b, state.skills, now, { marketingBoost: 0 }).profit);
+    perHour += Math.max(0, computeMetrics(BUSINESSES[id], b, state.skills, now, { marketingBoost: 0 }).profit);
   }
-  return { seconds: Math.floor(seconds), coins: Math.floor(perSecond * seconds), capped: elapsed > OFFLINE_CAP_SECONDS };
+  return { seconds: Math.floor(seconds), coins: Math.floor((perHour * seconds) / 3600), capped: elapsed > OFFLINE_CAP_SECONDS };
 }

@@ -58,9 +58,9 @@ describe("core formulas", () => {
 describe("coffee shop simulation", () => {
   const cfg = BUSINESSES.coffee;
 
-  it("starts at about 2 coins per second of profit", () => {
+  it("starts at about 600 coins of profit per hour", () => {
     const m = computeMetrics(cfg, createBusinessState("coffee"), skills, NOW);
-    expect(m.profit).toBeCloseTo(2, 1);
+    expect(m.profit).toBeCloseTo(600, 0);
     expect(m.status).toBe("atCapacity");
   });
 
@@ -119,5 +119,26 @@ describe("coffee shop simulation", () => {
     const up = cfg.upgrades[0];
     expect(upgradeCost(up, 1)).toBeGreaterThan(upgradeCost(up, 0));
     expect(hireCost(cfg, 3)).toBeGreaterThan(hireCost(cfg, 2));
+  });
+});
+
+describe("academy content", () => {
+  it("every lesson has deep content and valid practice questions in both languages", async () => {
+    const { LESSONS } = await import("@/data/lessons");
+    expect(LESSONS.length).toBeGreaterThanOrEqual(8);
+    expect(new Set(LESSONS.map((l) => l.id)).size).toBe(LESSONS.length);
+    for (const lesson of LESSONS) {
+      expect(lesson.sections.length).toBeGreaterThanOrEqual(3);
+      expect(lesson.keyPoints.length).toBeGreaterThanOrEqual(3);
+      expect(lesson.questions.length).toBeGreaterThanOrEqual(4);
+      for (const q of lesson.questions) {
+        expect(q.correct).toBeGreaterThanOrEqual(0);
+        expect(q.correct).toBeLessThan(q.options.length);
+        for (const text of [q.question, q.explanation, ...q.options]) {
+          expect(text.en.trim()).not.toBe("");
+          expect(text.ar.trim()).not.toBe("");
+        }
+      }
+    }
   });
 });

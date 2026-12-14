@@ -53,7 +53,7 @@ function BusinessCard({ id, onOpen }: { id: BusinessId; onOpen: () => void }) {
       </div>
       {m && (
         <div className={`text-end text-sm font-extrabold tabular-nums ${m.profit >= 0 ? "text-growth-dark" : "text-coral"}`}>
-          {t("metric.perMin", { n: coins(m.profit * 60) })}
+          {t("metric.perHour", { n: coins(m.profit) })}
         </div>
       )}
       <ChevronRight className="size-5 shrink-0 text-navy-soft transition group-hover:translate-x-0.5 rtl:rotate-180" />
@@ -86,7 +86,7 @@ function EmpireScreenInner() {
           <CoinIcon className="size-11 animate-bob" />
           <div>
             <div className="text-xs font-bold uppercase tracking-wide text-growth">{t("city.income")}</div>
-            <div className="text-2xl font-extrabold tabular-nums">{t("metric.perMin", { n: coins(income * 60) })}</div>
+            <div className="text-2xl font-extrabold tabular-nums">{t("metric.perHour", { n: coins(income) })}</div>
           </div>
         </Card>
         <h2 className="mt-1 px-1 text-lg font-extrabold">{t("city.businesses")}</h2>

@@ -21,7 +21,7 @@ import type { BusinessId, BusinessState, CounterKey, GameEvent, GameState, Lang,
 /** Largest time step a single tick may simulate. Longer gaps go through offline earnings. */
 export const MAX_TICK_SECONDS = 30;
 /** How often (ms) a point is added to each business's revenue/profit chart. */
-export const HISTORY_INTERVAL_MS = 10_000;
+export const HISTORY_INTERVAL_MS = 30_000;
 export const HISTORY_LENGTH = 36;
 export const OFFLINE_DOUBLE_GEMS = 5;
 
@@ -39,7 +39,7 @@ export type Action =
   | { type: "SET_PRICE"; businessId: BusinessId; price: number }
   | { type: "LAUNCH_CAMPAIGN"; businessId: BusinessId; campaignId: string; now: number }
   | { type: "VIEW_REPORT" }
-  | { type: "COMPLETE_LESSON"; lessonId: string }
+  | { type: "COMPLETE_LESSON"; lessonId: string; score: number }
   | { type: "CHALLENGE_ATTEMPT"; challengeId: string; score: number; success: boolean }
   | { type: "CLAIM_MISSION"; missionId: string }
   | { type: "SPEND_SKILL"; skill: SkillId }
@@ -76,10 +76,14 @@ function insufficient(state: GameState, cost: number): ReduceResult {
   return { state, events: [{ kind: "error", key: "toast.insufficient", params: { amount: Math.ceil(cost - state.coins) } }] };
 }
 
-/** Advance the simulation by the time since the last tick. */
+/**
+ * Advance the simulation by the time since the last tick.
+ * Metrics are per hour, so a tick of dt seconds earns profit × dt / 3600.
+ */
 function tick(state: GameState, now: number): ReduceResult {
   const events: GameEvent[] = [];
   const dt = clamp((now - state.lastActive) / 1000, 0, MAX_TICK_SECONDS);
+  const hours = dt / 3600;
   let coins = state.coins;
   let earnedTotal = 0;
   const businesses = { ...state.businesses };
@@ -89,7 +93,7 @@ function tick(state: GameState, now: number): ReduceResult {
     if (!b.unlocked) continue;
     const cfg = BUSINESSES[id];
     const m = computeMetrics(cfg, b, state.skills, now);
-    const earned = safe(m.profit * dt);
+    const earned = safe(m.profit * hours);
     let campaign = b.campaign;
     let lastCampaignResult = b.lastCampaignResult;
 
@@ -108,14 +112,14 @@ function tick(state: GameState, now: number): ReduceResult {
         events.push({ kind: "campaignDone", businessId: id, result });
       } else {
         const baseline = computeMetrics(cfg, b, state.skills, now, { marketingBoost: 0 });
-        campaign = { ...campaign, extraProfit: campaign.extraProfit + safe((m.profit - baseline.profit) * dt) };
+        campaign = { ...campaign, extraProfit: campaign.extraProfit + safe((m.profit - baseline.profit) * hours) };
       }
     }
 
     let history = b.history;
     const last = history[history.length - 1];
     if (!last || now - last.t >= HISTORY_INTERVAL_MS || now < last.t) {
-      history = [...history, { t: now, revenue: m.revenue * 60, profit: m.profit * 60 }].slice(-HISTORY_LENGTH);
+      history = [...history, { t: now, revenue: m.revenue, profit: m.profit }].slice(-HISTORY_LENGTH);
     }
 
     coins += earned;
@@ -125,7 +129,7 @@ function tick(state: GameState, now: number): ReduceResult {
       campaign,
       lastCampaignResult,
       history,
-      totalRevenue: b.totalRevenue + m.revenue * dt,
+      totalRevenue: b.totalRevenue + m.revenue * hours,
       totalProfit: b.totalProfit + earned,
     };
   }
@@ -309,10 +313,18 @@ function apply(state: GameState, action: Action): ReduceResult {
 
     case "COMPLETE_LESSON": {
       const lesson = LESSONS.find((l) => l.id === action.lessonId);
-      if (!lesson || state.lessons[lesson.id]?.completed) return { state, events };
+      if (!lesson) return { state, events };
+      const total = lesson.questions.length;
+      const score = Math.max(0, Math.min(total, Math.floor(Number.isFinite(action.score) ? action.score : 0)));
+      const prev = state.lessons[lesson.id];
+      if (prev?.completed) {
+        // Practising again only improves the recorded best score; rewards are given once.
+        if (score <= prev.bestScore) return { state, events };
+        return { state: { ...state, lessons: { ...state.lessons, [lesson.id]: { completed: true, bestScore: score } } }, events };
+      }
       let next: GameState = {
         ...state,
-        lessons: { ...state.lessons, [lesson.id]: { completed: true } },
+        lessons: { ...state.lessons, [lesson.id]: { completed: true, bestScore: score } },
         skillPoints: state.skillPoints + lesson.skillPoints,
       };
       next = bump(next, "lessonsCompleted");

@@ -154,7 +154,7 @@ export function PriceCurve({
       </svg>
       {hd && (
         <div className="pointer-events-none absolute end-0 top-0 rounded-xl bg-navy px-2.5 py-1.5 text-[11px] font-bold text-cream shadow-lg">
-          {t("metric.price")}: {price(hd.price)} → {t("price.estProfit")}: {t("metric.perMin", { n: coins(hd.profit) })}
+          {t("metric.price")}: {price(hd.price)} → {t("price.estProfit")}: {t("metric.perHour", { n: coins(hd.profit) })}
         </div>
       )}
     </div>

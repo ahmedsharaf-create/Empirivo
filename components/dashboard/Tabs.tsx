@@ -30,7 +30,6 @@ import { Button, Card, InfoTip, Pill, ProgressBar } from "@/components/ui/primit
 import { CoinIcon } from "@/components/ui/icons";
 import { HistoryChart, PriceCurve } from "./charts";
 
-const PER_MIN = 60;
 
 function useBiz(id: BusinessId) {
   const { game } = useGame();
@@ -102,13 +101,13 @@ export function OverviewTab({ id }: { id: BusinessId }) {
       </div>
 
       <div className="grid grid-cols-2 gap-2.5">
-        <Stat label={t("metric.revenue")} help={t("explain.revenue")} value={<CoinsLabel n={m.revenue * PER_MIN} />} />
-        <Stat label={t("metric.expenses")} help={t("explain.expenses")} value={<CoinsLabel n={(m.cogs + m.operatingExpenses) * PER_MIN} />} />
+        <Stat label={t("metric.revenue")} help={t("explain.revenue")} value={<CoinsLabel n={m.revenue} />} />
+        <Stat label={t("metric.expenses")} help={t("explain.expenses")} value={<CoinsLabel n={(m.cogs + m.operatingExpenses)} />} />
         <Stat
           label={t("metric.profit")}
           help={t("explain.profit")}
           tone={m.profit >= 0 ? "good" : "bad"}
-          value={<span data-testid="profit-per-min"><CoinsLabel n={m.profit * PER_MIN} signed /></span>}
+          value={<span data-testid="profit-per-min"><CoinsLabel n={m.profit} signed /></span>}
         />
         <Stat label={t("metric.margin")} help={t("explain.margin")} value={pct(m.margin)} />
       </div>
@@ -118,13 +117,13 @@ export function OverviewTab({ id }: { id: BusinessId }) {
           <span className="flex items-center gap-1.5">
             <Users className="size-4" /> {t("metric.demand")} <InfoTip text={t("explain.demand")} />
           </span>
-          <span className="tabular-nums">{t("metric.customersPerMin", { n: num(m.demand * PER_MIN) })}</span>
+          <span className="tabular-nums">{t("metric.customersPerHour", { n: num(m.demand) })}</span>
         </div>
         <div className="mb-3 mt-2 flex items-center justify-between gap-2 text-sm font-bold">
           <span className="flex items-center gap-1.5">
             <Gauge className="size-4" /> {t("metric.capacity")} <InfoTip text={t("explain.capacity")} />
           </span>
-          <span className="tabular-nums">{t("metric.customersPerMin", { n: num(m.capacity * PER_MIN) })}</span>
+          <span className="tabular-nums">{t("metric.customersPerHour", { n: num(m.capacity) })}</span>
         </div>
         <div className="flex items-center justify-between text-xs font-bold text-navy-soft">
           <span>{t("metric.served")}</span>
@@ -239,8 +238,8 @@ export function TeamTab({ id }: { id: BusinessId }) {
   const full = b.employees >= cfg.maxEmployees;
   const cost = hireCost(cfg, b.employees);
   const next = full ? null : metricsOf(game, id, { employees: b.employees + 1 });
-  const delta = next ? (next.profit - m.profit) * PER_MIN : 0;
-  const capPerEmp = next ? (next.capacity - m.capacity) * PER_MIN : 0;
+  const delta = next ? (next.profit - m.profit) : 0;
+  const capPerEmp = next ? (next.capacity - m.capacity) : 0;
 
   return (
     <div className="flex flex-col gap-4">
@@ -268,18 +267,18 @@ export function TeamTab({ id }: { id: BusinessId }) {
 
       <div className="grid grid-cols-2 gap-2.5">
         <Stat label={t("team.hireCost")} value={<CoinsLabel n={cost} />} tone="gold" />
-        <Stat label={t("team.salary")} value={t("metric.perMin", { n: coins(cfg.salary * PER_MIN) })} />
-        <Stat label={t("metric.capacity")} value={t("metric.perMin", { n: num(m.capacity * PER_MIN) })} />
+        <Stat label={t("team.salary")} value={t("metric.perHour", { n: coins(cfg.salary) })} />
+        <Stat label={t("metric.capacity")} value={t("metric.perHour", { n: num(m.capacity) })} />
         <Stat
           label={t("team.impact")}
           tone={delta >= 0 ? "good" : "bad"}
-          value={full ? "—" : t("metric.perMin", { n: `${delta >= 0 ? "+" : ""}${coins(delta)}` })}
+          value={full ? "—" : t("metric.perHour", { n: `${delta >= 0 ? "+" : ""}${coins(delta)}` })}
         />
       </div>
 
       {!full && (
         <p className="text-sm font-semibold text-navy-soft">
-          {t("team.perEmployee", { n: num(capPerEmp, 1) })} · {t("team.salaryEach", { n: coins(cfg.salary * PER_MIN) })}
+          {t("team.perEmployee", { n: num(capPerEmp, 1) })} · {t("team.salaryEach", { n: coins(cfg.salary) })}
         </p>
       )}
       <p className="rounded-2xl bg-navy/5 p-3 text-sm font-medium">{t("team.tip")}</p>
@@ -312,7 +311,7 @@ export function PricingTab({ id }: { id: BusinessId }) {
   const best = bestPrice(cfg, b, game.skills, now);
   const steps: number[] = [];
   for (let p = cfg.minPrice; p <= cfg.maxPrice + 1e-9; p += cfg.priceStep) steps.push(Math.round(p * 100) / 100);
-  const curve = steps.map((p) => ({ price: p, profit: computeMetrics(cfg, b, game.skills, now, { price: p }).profit * PER_MIN }));
+  const curve = steps.map((p) => ({ price: p, profit: computeMetrics(cfg, b, game.skills, now, { price: p }).profit }));
   const set = (p: number) => dispatch({ type: "SET_PRICE", businessId: id, price: p });
   const fill = ((b.price - cfg.minPrice) / (cfg.maxPrice - cfg.minPrice)) * 100;
 
@@ -358,9 +357,9 @@ export function PricingTab({ id }: { id: BusinessId }) {
       </Card>
 
       <div className="grid grid-cols-3 gap-2">
-        <Stat label={t("price.estDemand")} value={<span className="text-lg">{num(m.demand * PER_MIN)}</span>} />
-        <Stat label={t("price.estRevenue")} value={<span className="text-lg">{coins(m.revenue * PER_MIN)}</span>} />
-        <Stat label={t("price.estProfit")} tone={m.profit >= 0 ? "good" : "bad"} value={<span className="text-lg">{coins(m.profit * PER_MIN)}</span>} />
+        <Stat label={t("price.estDemand")} value={<span className="text-lg">{num(m.demand)}</span>} />
+        <Stat label={t("price.estRevenue")} value={<span className="text-lg">{coins(m.revenue)}</span>} />
+        <Stat label={t("price.estProfit")} tone={m.profit >= 0 ? "good" : "bad"} value={<span className="text-lg">{coins(m.profit)}</span>} />
       </div>
 
       <p className="rounded-2xl bg-navy/5 p-3 text-sm font-semibold">{t(tip)}</p>
@@ -422,7 +421,8 @@ export function MarketingTab({ id }: { id: BusinessId }) {
       <ul className="flex flex-col gap-3">
         {cfg.campaigns.map((c) => {
           const boosted = metricsOf(game, id, { marketingBoost: c.demandBoost });
-          const expected = (boosted.profit - base.profit) * c.durationSec;
+          // Metrics are per hour; the campaign lasts durationSec seconds.
+          const expected = ((boosted.profit - base.profit) * c.durationSec) / 3600;
           const worth = expected > c.cost;
           return (
             <li key={c.id}>
@@ -471,13 +471,13 @@ export function ReportTab({ id }: { id: BusinessId }) {
   const { b, m } = useBiz(id);
   const { t, coins, num, pct } = useI18n();
   const rows: { key: TranslationKey; value: number; help?: TranslationKey; strong?: boolean; negative?: boolean }[] = [
-    { key: "rep.revenue", value: m.revenue * PER_MIN, help: "rep.help.revenue", strong: true },
-    { key: "rep.cogs", value: -m.cogs * PER_MIN, help: "rep.help.cogs", negative: true },
-    { key: "rep.gross", value: m.grossProfit * PER_MIN, help: "rep.help.gross", strong: true },
-    { key: "rep.fixed", value: -m.fixedCost * PER_MIN, negative: true },
-    { key: "rep.salaries", value: -m.salaries * PER_MIN, negative: true },
-    { key: "rep.opex", value: -m.operatingExpenses * PER_MIN, help: "rep.help.opex", negative: true },
-    { key: "rep.operating", value: m.profit * PER_MIN, help: "rep.help.operating", strong: true },
+    { key: "rep.revenue", value: m.revenue, help: "rep.help.revenue", strong: true },
+    { key: "rep.cogs", value: -m.cogs, help: "rep.help.cogs", negative: true },
+    { key: "rep.gross", value: m.grossProfit, help: "rep.help.gross", strong: true },
+    { key: "rep.fixed", value: -m.fixedCost, negative: true },
+    { key: "rep.salaries", value: -m.salaries, negative: true },
+    { key: "rep.opex", value: -m.operatingExpenses, help: "rep.help.opex", negative: true },
+    { key: "rep.operating", value: m.profit, help: "rep.help.operating", strong: true },
   ];
 
   return (
@@ -488,7 +488,7 @@ export function ReportTab({ id }: { id: BusinessId }) {
           <tbody>
             <tr className="border-b border-navy/5">
               <th scope="row" className="px-4 py-2 text-start font-semibold text-navy-soft">{t("rep.unitsSold")}</th>
-              <td className="px-4 py-2 text-end font-bold tabular-nums">{num(m.unitsSold * PER_MIN, 1)}</td>
+              <td className="px-4 py-2 text-end font-bold tabular-nums">{num(m.unitsSold, 1)}</td>
             </tr>
             {rows.map((r) => (
               <tr key={r.key} className={`border-b border-navy/5 ${r.strong ? "bg-navy/[0.03]" : ""}`}>
@@ -513,7 +513,7 @@ export function ReportTab({ id }: { id: BusinessId }) {
                 </span>
               </th>
               <td className="px-4 py-2 text-end font-bold tabular-nums">
-                {m.breakEvenUnits === null ? t("rep.breakEvenNone") : t("rep.breakEvenValue", { n: num(m.breakEvenUnits * PER_MIN, 1) })}
+                {m.breakEvenUnits === null ? t("rep.breakEvenNone") : t("rep.breakEvenValue", { n: num(m.breakEvenUnits, 1) })}
               </td>
             </tr>
           </tbody>

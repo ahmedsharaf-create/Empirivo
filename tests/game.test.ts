@@ -33,8 +33,9 @@ describe("starting state", () => {
 describe("game loop", () => {
   it("earns coins over time", () => {
     const s = run(createInitialState(T0), { type: "TICK", now: T0 + 10_000 });
-    expect(s.coins).toBeCloseTo(520, 0);
-    expect(s.stats.coinsEarned).toBeCloseTo(20, 0);
+    // ≈600 coins per hour → 10 seconds earn ≈1.67 coins.
+    expect(s.coins).toBeCloseTo(500 + 600 / 360, 1);
+    expect(s.stats.coinsEarned).toBeCloseTo(600 / 360, 1);
   });
 
   it("caps a single tick and never goes backwards", () => {
@@ -75,7 +76,8 @@ describe("purchases", () => {
     let s = run(createInitialState(T0), { type: "HIRE", businessId: "coffee" }, { type: "HIRE", businessId: "coffee" });
     s = run(s, { type: "LAUNCH_CAMPAIGN", businessId: "coffee", campaignId: "flyers", now: T0 });
     expect(s.businesses.coffee.campaign).not.toBeNull();
-    for (let t = 1; t <= 61; t++) s = run(s, { type: "TICK", now: T0 + t * 1000 });
+    // Flyers last 20 minutes.
+    for (let t = 1; t <= 20 * 60 + 1; t++) s = run(s, { type: "TICK", now: T0 + t * 1000 });
     expect(s.businesses.coffee.campaign).toBeNull();
     const r = s.businesses.coffee.lastCampaignResult!;
     expect(r.extraProfit).toBeGreaterThan(0);
@@ -110,15 +112,27 @@ describe("progression", () => {
 
   it("completes a lesson once and grants XP + skill point", () => {
     const id = LESSONS[0].id;
-    let s = run(createInitialState(T0), { type: "COMPLETE_LESSON", lessonId: id });
+    let s = run(createInitialState(T0), { type: "COMPLETE_LESSON", lessonId: id, score: 4 });
     expect(s.lessons[id].completed).toBe(true);
     expect(s.skillPoints).toBe(1);
-    expect(s.xp).toBe(50);
-    s = run(s, { type: "COMPLETE_LESSON", lessonId: id });
+    expect(s.xp).toBe(LESSONS[0].xp);
+    expect(s.lessons[id].bestScore).toBe(4);
+    s = run(s, { type: "COMPLETE_LESSON", lessonId: id, score: 2 });
     expect(s.skillPoints).toBe(1);
+    expect(s.xp).toBe(LESSONS[0].xp);
+    expect(s.lessons[id].bestScore).toBe(4);
     s = run(s, { type: "SPEND_SKILL", skill: "pricing" });
     expect(s.skills.pricing).toBe(1);
     expect(s.skillPoints).toBe(0);
+  });
+
+  it("records practice-again improvements and clamps bad scores", () => {
+    const id = LESSONS[1].id;
+    let s = run(createInitialState(T0), { type: "COMPLETE_LESSON", lessonId: id, score: 1 });
+    expect(s.lessons[id].bestScore).toBe(1);
+    s = run(s, { type: "COMPLETE_LESSON", lessonId: id, score: 99 });
+    expect(s.lessons[id].bestScore).toBe(LESSONS[1].questions.length);
+    expect(s.skillPoints).toBe(1);
   });
 
   it("claims a mission only when ready, and only once", () => {
@@ -177,7 +191,7 @@ describe("offline earnings", () => {
     const s = createInitialState(T0);
     const one = calculateOffline(s, T0 + 3600_000)!;
     expect(one.seconds).toBe(3600);
-    expect(one.coins).toBeGreaterThan(6000);
+    expect(one.coins).toBeCloseTo(600, 0);
     const long = calculateOffline(s, T0 + 48 * 3600_000)!;
     expect(long.seconds).toBe(OFFLINE_CAP_SECONDS);
     expect(long.capped).toBe(true);

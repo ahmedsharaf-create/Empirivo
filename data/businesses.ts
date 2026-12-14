@@ -2,27 +2,28 @@ import type { BusinessConfig, BusinessId } from "@/lib/game/types";
 import { CAMPAIGNS, UPGRADES } from "./upgrades";
 
 /**
- * Business definitions. All money values are Coins; rates are per second.
+ * Business definitions. All money values are Coins; ALL RATES ARE PER HOUR.
  *
- * Coffee Shop at start: owner serves 1.0 cup/s, 1.3 customers/s want coffee.
- * Revenue 1.0 × 4 = 4/s, COGS 1.0 × 1.5 = 1.5/s, fixed 0.5/s ⇒ profit ≈ 2 Coins/s.
+ * Coffee Shop at start: the owner serves 300 cups/hour while 390 customers/hour want coffee.
+ * Revenue 300 × 4 = 1,200/h, COGS 300 × 1.5 = 450/h, rent 150/h ⇒ profit ≈ 600 Coins/hour.
+ * Growth takes real decisions: the first hire (120 coins) costs about 12 minutes of profit.
  */
 export const BUSINESSES: Record<BusinessId, BusinessConfig> = {
   coffee: {
     id: "coffee",
     name: { en: "Coffee Shop", ar: "المقهى" },
     product: { en: "cup of coffee", ar: "كوب قهوة" },
-    baseDemand: 1.3,
-    baseCapacity: 1.0,
-    capacityPerEmployee: 0.45,
+    baseDemand: 390,
+    baseCapacity: 300,
+    capacityPerEmployee: 135,
     referencePrice: 4,
     defaultPrice: 4,
     minPrice: 1,
     maxPrice: 12,
     priceStep: 0.5,
     unitCost: 1.5,
-    fixedCost: 0.5,
-    salary: 0.3,
+    fixedCost: 150,
+    salary: 90,
     hireBaseCost: 120,
     hireCostGrowth: 1.35,
     maxEmployees: 10,
@@ -38,17 +39,17 @@ export const BUSINESSES: Record<BusinessId, BusinessConfig> = {
     id: "supermarket",
     name: { en: "Supermarket", ar: "السوبر ماركت" },
     product: { en: "shopping basket", ar: "سلة تسوق" },
-    baseDemand: 4,
-    baseCapacity: 3,
-    capacityPerEmployee: 1.0,
+    baseDemand: 1200,
+    baseCapacity: 900,
+    capacityPerEmployee: 300,
     referencePrice: 3,
     defaultPrice: 3,
     minPrice: 1,
     maxPrice: 9,
     priceStep: 0.5,
     unitCost: 1.4,
-    fixedCost: 1.5,
-    salary: 0.5,
+    fixedCost: 450,
+    salary: 150,
     hireBaseCost: 400,
     hireCostGrowth: 1.35,
     maxEmployees: 12,
@@ -64,17 +65,17 @@ export const BUSINESSES: Record<BusinessId, BusinessConfig> = {
     id: "restaurant",
     name: { en: "Restaurant", ar: "المطعم" },
     product: { en: "meal", ar: "وجبة" },
-    baseDemand: 0.6,
-    baseCapacity: 0.45,
-    capacityPerEmployee: 0.25,
+    baseDemand: 180,
+    baseCapacity: 135,
+    capacityPerEmployee: 75,
     referencePrice: 12,
     defaultPrice: 12,
     minPrice: 4,
     maxPrice: 30,
     priceStep: 1,
     unitCost: 5,
-    fixedCost: 1,
-    salary: 0.6,
+    fixedCost: 300,
+    salary: 180,
     hireBaseCost: 300,
     hireCostGrowth: 1.35,
     maxEmployees: 10,

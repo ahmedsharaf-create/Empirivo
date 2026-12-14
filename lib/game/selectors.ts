@@ -12,7 +12,7 @@ export function metricsOf(s: GameState, id: BusinessId, opts?: Parameters<typeof
   return computeMetrics(BUSINESSES[id], s.businesses[id], s.skills, nowOf(s), opts);
 }
 
-/** Combined profit per second of every open business. */
+/** Combined profit per hour of every open business. */
 export function empireIncome(s: GameState): number {
   let total = 0;
   for (const id of BUSINESS_IDS) if (s.businesses[id].unlocked) total += metricsOf(s, id).profit;

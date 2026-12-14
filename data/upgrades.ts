@@ -65,7 +65,7 @@ export const UPGRADES: Record<BusinessId, UpgradeConfig[]> = {
       baseCost: 200,
       costGrowth: 1.6,
       maxLevel: 8,
-      effect: { demand: 0.15, fixedCost: 0.06 },
+      effect: { demand: 0.15, fixedCost: 18 },
     },
   ],
   supermarket: [
@@ -127,7 +127,7 @@ export const UPGRADES: Record<BusinessId, UpgradeConfig[]> = {
       baseCost: 650,
       costGrowth: 1.6,
       maxLevel: 8,
-      effect: { demand: 0.15, fixedCost: 0.15 },
+      effect: { demand: 0.15, fixedCost: 45 },
     },
   ],
   restaurant: [
@@ -189,12 +189,12 @@ export const UPGRADES: Record<BusinessId, UpgradeConfig[]> = {
       baseCost: 520,
       costGrowth: 1.6,
       maxLevel: 8,
-      effect: { demand: 0.15, fixedCost: 0.12 },
+      effect: { demand: 0.15, fixedCost: 36 },
     },
   ],
 };
 
-/** Marketing campaign templates; cost is scaled per business. */
+/** Marketing campaign templates (20 min, 45 min, 2 h); cost is scaled per business. */
 function campaigns(scale: number): CampaignConfig[] {
   return [
     {
@@ -202,21 +202,21 @@ function campaigns(scale: number): CampaignConfig[] {
       name: { en: "Street Flyers", ar: "منشورات الشارع" },
       cost: Math.round(60 * scale),
       demandBoost: 0.3,
-      durationSec: 60,
+      durationSec: 20 * 60,
     },
     {
       id: "social",
       name: { en: "Social Media Ads", ar: "إعلانات التواصل الاجتماعي" },
       cost: Math.round(200 * scale),
       demandBoost: 0.6,
-      durationSec: 120,
+      durationSec: 45 * 60,
     },
     {
       id: "billboard",
       name: { en: "City Billboard", ar: "لوحة إعلانية في المدينة" },
       cost: Math.round(600 * scale),
       demandBoost: 1.0,
-      durationSec: 240,
+      durationSec: 2 * 60 * 60,
     },
   ];
 }

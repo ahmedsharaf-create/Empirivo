@@ -18,7 +18,10 @@ solve business challenges. English and Arabic (full RTL) are supported.
   demand and marketing. **Offline earnings** up to 8 hours.
 - **Business dashboard**: overview, upgrades, team, pricing (with profit-per-price chart),
   marketing (with campaign success/failure), and a P&L report with a revenue/profit chart.
-- **Empire Academy**: 5 lessons with an interactive calculator, a knowledge check and rewards
+- **Empire Academy**: 8 business-management lessons (revenue vs. profit, fixed/variable costs, margin,
+  break-even, pricing, staff capacity, marketing ROI, cash flow). Each has a multi-paragraph explanation,
+  key points, formula, worked example, a common management mistake, an optional calculator and
+  4 practice questions; first-try score is tracked and lessons can be practised again. Rewards
   (XP + Skill Points, which can never be bought). Skill Points unlock business skills.
 - **3 challenges**: one-day café simulations with measurable goals.
 - **Daily missions**, **10 achievements**, player levels and XP.

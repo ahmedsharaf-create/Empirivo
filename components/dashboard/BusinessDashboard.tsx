@@ -61,7 +61,7 @@ function LockedPreview({ id }: { id: BusinessId }) {
           </div>
           <div className="rounded-xl bg-navy/5 p-2.5">
             <dt className="text-xs font-bold text-navy-soft">{t("metric.demand")}</dt>
-            <dd className="font-extrabold">{t("metric.customersPerMin", { n: num(cfg.baseDemand * 60) })}</dd>
+            <dd className="font-extrabold">{t("metric.customersPerHour", { n: num(cfg.baseDemand) })}</dd>
           </div>
         </dl>
       </div>

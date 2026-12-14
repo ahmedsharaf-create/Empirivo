@@ -86,7 +86,11 @@ export function sanitizeState(raw: unknown, now: number): GameState {
   const lessons: GameState["lessons"] = {};
   if (isObj(raw.lessons)) {
     for (const [k, v] of Object.entries(raw.lessons)) {
-      if (lessonIds.has(k) && isObj(v) && v.completed === true) lessons[k] = { completed: true };
+      if (lessonIds.has(k) && isObj(v) && v.completed === true) {
+        const max = LESSONS.find((l) => l.id === k)?.questions.length ?? 0;
+        const best = typeof v.bestScore === "number" && Number.isFinite(v.bestScore) ? Math.floor(v.bestScore) : 0;
+        lessons[k] = { completed: true, bestScore: Math.max(0, Math.min(max, best)) };
+      }
     }
   }
 

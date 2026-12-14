@@ -10,7 +10,7 @@ export type LocalizedText = Record<Lang, string>;
 
 export type BusinessId = "coffee" | "supermarket" | "restaurant";
 
-/** What an upgrade level changes in the simulation. All values are per level. */
+/** What an upgrade level changes in the simulation. All values are per level; rates are per hour. */
 export interface UpgradeEffect {
   /** +x multiplier on service capacity (units the shop can serve per second). */
   capacity?: number;
@@ -22,7 +22,7 @@ export interface UpgradeEffect {
   priceTolerance?: number;
   /** +x multiplier on the variable cost of each unit (negative = cheaper). */
   unitCost?: number;
-  /** Flat extra fixed cost per second. */
+  /** Flat extra fixed cost per hour. */
   fixedCost?: number;
 }
 
@@ -57,9 +57,9 @@ export interface BusinessConfig {
   id: BusinessId;
   name: LocalizedText;
   product: LocalizedText;
-  /** Customers per second at the reference price, before any boosts. */
+  /** Customers per hour at the reference price, before any boosts. */
   baseDemand: number;
-  /** Units the owner alone can serve per second. */
+  /** Units the owner alone can serve per hour. */
   baseCapacity: number;
   /** Capacity each employee adds (before efficiency upgrades). */
   capacityPerEmployee: number;
@@ -71,9 +71,9 @@ export interface BusinessConfig {
   priceStep: number;
   /** Variable cost per unit sold (ingredients, packaging...). */
   unitCost: number;
-  /** Fixed operating cost per second (rent, utilities). */
+  /** Fixed operating cost per hour (rent, utilities). */
   fixedCost: number;
-  /** Salary per employee per second. */
+  /** Salary per employee per hour. */
   salary: number;
   hireBaseCost: number;
   hireCostGrowth: number;
@@ -107,8 +107,14 @@ export interface CampaignResult {
 
 export interface HistoryPoint {
   t: number;
-  revenue: number; // per minute
-  profit: number; // per minute
+  revenue: number; // per hour
+  profit: number; // per hour
+}
+
+export interface LessonProgress {
+  completed: boolean;
+  /** Best number of practice questions answered right on the first try. */
+  bestScore: number;
 }
 
 export interface BusinessState {
@@ -166,7 +172,7 @@ export interface GameState {
   skillPoints: number;
   skills: Record<SkillId, number>;
   businesses: Record<BusinessId, BusinessState>;
-  lessons: Record<string, { completed: boolean }>;
+  lessons: Record<string, LessonProgress>;
   challenges: Record<string, ChallengeProgress>;
   missions: MissionsState;
   achievements: Record<string, number>; // id -> unlocked timestamp

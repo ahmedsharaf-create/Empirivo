@@ -46,7 +46,7 @@ export function Hud({ onSettings }: { onSettings: () => void }) {
               <div className="text-base font-extrabold tabular-nums sm:text-lg" data-testid="coins">{coins(game.coins)}</div>
               <div className={`text-[11px] font-bold tabular-nums ${income >= 0 ? "text-growth-dark" : "text-coral"}`}>
                 {income >= 0 ? "+" : ""}
-                {t("hud.perSec", { n: coins(income) })}
+                {t("hud.perHour", { n: coins(income) })}
               </div>
             </div>
           </div>

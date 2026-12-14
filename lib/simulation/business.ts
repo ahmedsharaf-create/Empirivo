@@ -25,7 +25,7 @@ export const MAX_SKILL_RANK = 3;
 
 export type BusinessStatus = "losing" | "atCapacity" | "idleCapacity" | "healthy";
 
-/** All values are per second unless noted. */
+/** All rates are PER HOUR unless noted. */
 export interface BusinessMetrics {
   demand: number; // customers who want to buy
   capacity: number; // customers the shop can serve
@@ -41,7 +41,7 @@ export interface BusinessMetrics {
   operatingExpenses: number;
   profit: number; // operating profit
   margin: number; // %
-  breakEvenUnits: number | null; // units per second needed to cover fixed costs
+  breakEvenUnits: number | null; // units per hour needed to cover fixed costs
   utilization: number; // 0..1 share of capacity used
   serviceLevel: number; // 0..1 share of customers actually served
   marketingBoost: number;

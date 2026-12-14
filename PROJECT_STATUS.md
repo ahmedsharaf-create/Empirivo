@@ -1,6 +1,6 @@
 # Empirivo: Business Tycoon — Project Status
 
-_Last updated: Milestone 6 (deployed to Vercel production)_
+_Last updated: Milestone 7 (per-hour economy + expanded Academy; checks: tsc, eslint, 39 unit tests, build, Playwright smoke)_
 
 ## Environment
 - Node.js 22, npm 10. Next.js 16.5 (App Router, `cacheComponents`), React 19.3, TypeScript 5,
@@ -14,7 +14,8 @@ _Last updated: Milestone 6 (deployed to Vercel production)_
   pricing, marketing, report), charts. Supermarket and Restaurant are fully playable once opened.
 - [x] **M3 Persistence & progression**: versioned LocalStorage save with sanitising, autosave (actions,
   every 5 s, tab hide), offline earnings (8 h cap), XP/levels, daily missions, 10 achievements.
-- [x] **M4 Education & challenges**: 5 Academy lessons with interactive calculators and quizzes,
+- [x] **M4 Education & challenges**: 8 Academy lessons (explanation, key points, formula, example,
+  common mistake, 4 practice questions each, best first-try score, practice again), calculators,
   skill points + skills, 3 challenges.
 - [x] **M5 Localization & polish**: full Arabic translation, RTL layout, Arabic-Indic digits,
   toasts, synthesised sound effects, reduced-motion support, unit tests.
@@ -31,7 +32,8 @@ _Last updated: Milestone 6 (deployed to Vercel production)_
 
 ## Design notes
 - **Simulation**: units sold = min(demand, capacity). Demand falls with price (constant elasticity 2.2);
-  capacity grows with staff and equipment. Profit = revenue − COGS − (rent + salaries). Start ≈ 2 coins/s.
+  capacity grows with staff and equipment. Profit = revenue − COGS − (rent + salaries). All rates are **per hour** (economy slowed ~12× for a more strategic pace). Start ≈ 600 coins/hour;
+  campaigns last 20 min – 2 h; offline earnings still capped at 8 h.
 - **Marketing** succeeds when the extra profit it produced exceeds its cost. If the shop is at full
   capacity, extra demand can't be served, and the UI warns about this (an intentional lesson).
 - **Mission reset**: missions reset when the device's local calendar date changes (checked on load

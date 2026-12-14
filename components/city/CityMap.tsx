@@ -104,17 +104,17 @@ function BuildingLabel({ id, onSelect }: { id: BusinessId; onSelect: (id: Busine
   const [gx, gy, gz] = LABEL_AT[id];
   const pos = isoPercent(gx, gy, gz);
   const ready = !b.unlocked && isRequirementMet(game, id);
-  const perSec = b.unlocked ? metricsOf(game, id).profit : 0;
+  const perHour = b.unlocked ? metricsOf(game, id).profit : 0;
 
   return (
     <div className="absolute -translate-x-1/2 -translate-y-full" style={{ left: `${pos.left}%`, top: `${pos.top}%` }}>
-      {b.unlocked && perSec > 0 && (
+      {b.unlocked && perHour > 0 && (
         <span
-          key={tick}
+          key={Math.floor(tick / 4)}
           className="pointer-events-none absolute -top-5 left-1/2 -translate-x-1/2 animate-float-up whitespace-nowrap rounded-full bg-gold px-2 text-[11px] font-black text-navy shadow"
           aria-hidden="true"
         >
-          +{coins(perSec)}
+          +{t("hud.perHour", { n: coins(perHour) })}
         </span>
       )}
       <button
