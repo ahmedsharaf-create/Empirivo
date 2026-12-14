@@ -1,6 +1,6 @@
 # Empirivo: Business Tycoon — Project Status
 
-_Last updated: Milestone 6 (build verified, preview deployment)_
+_Last updated: Milestone 6 (deployed to Vercel production)_
 
 ## Environment
 - Node.js 22, npm 10. Next.js 16.5 (App Router, `cacheComponents`), React 19.3, TypeScript 5,
@@ -18,7 +18,7 @@ _Last updated: Milestone 6 (build verified, preview deployment)_
   skill points + skills, 3 challenges.
 - [x] **M5 Localization & polish**: full Arabic translation, RTL layout, Arabic-Indic digits,
   toasts, synthesised sound effects, reduced-motion support, unit tests.
-- [~] **M6 Build & deploy**: tests/lint/typecheck/build pass locally. See "Deployment" below.
+- [x] **M6 Build & deploy**: tests/lint/typecheck/build pass locally and on Vercel. See "Deployment" below.
 
 ## Quality checks (latest run)
 - `npm test`: 37/37 passing (economy formulas, simulation, reducer, unlocks, offline earnings,
@@ -45,5 +45,9 @@ _Last updated: Milestone 6 (build verified, preview deployment)_
 - No cloud save or accounts (out of scope for the demo).
 
 ## Deployment
-- Preview deployment via the Vercel connector — see the latest report in the conversation.
-- Production deployment waits for the owner's approval.
+- GitHub: https://github.com/ahmedsharaf-create/Empirivo (branch `main`).
+- Vercel project `empirivo` (team "Ahmed Sharaf's projects"), linked to the GitHub repo.
+  Every push to `main` deploys to production; other branches get preview deployments.
+- Production URL: **https://empirivo.vercel.app** (first deployment `dpl_GCtV4wPtsTsuby7mC1goJPAFEc1c`, state READY).
+- If the site asks visitors to log in, turn off Vercel Authentication for production in
+  Project Settings → Deployment Protection.
