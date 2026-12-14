@@ -41,6 +41,7 @@ export function BottomNav() {
             <li key={href} className="flex-1">
               <Link
                 href={href}
+                data-tour={`nav-${key.slice(4)}`}
                 aria-current={active ? "page" : undefined}
                 className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[11px] font-bold transition focus-visible:outline-2 focus-visible:outline-growth ${
                   active ? "bg-growth text-navy" : "text-cream/75 hover:text-cream"
@@ -83,6 +84,7 @@ export function SideNav() {
               <li key={href}>
                 <Link
                   href={href}
+                  data-tour={`nav-${key.slice(4)}`}
                   aria-current={active ? "page" : undefined}
                   className={`flex min-h-12 items-center gap-3 rounded-2xl px-4 font-bold transition focus-visible:outline-3 focus-visible:outline-navy ${
                     active ? "bg-navy text-cream shadow-card" : "text-navy hover:bg-navy/5"

@@ -25,6 +25,7 @@ solve business challenges. English and Arabic (full RTL) are supported.
   (XP + Skill Points, which can never be bought). Skill Points unlock business skills.
 - **10 challenges**: one-day café simulations with measurable goals, changing market conditions
   (competitor, rent rise, holiday rush, wage rise...), difficulty levels and a link to the related lesson.
+- **Guided tour** for new players (skippable, replayable from Settings).
 - **Your names**: rename each business and choose an empire name.
 - **Rankings**: weekly league, country and all-time boards against real players (lifetime profit earned).
 - **Daily missions**, **10 achievements**, player levels and XP.

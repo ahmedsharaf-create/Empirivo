@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Languages, RotateCcw, Volume2, VolumeX } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Compass, Languages, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { dispatch, resetProgress } from "@/lib/game/store";
 import { useGame, useI18n } from "@/lib/game/hooks";
 import { playSound } from "@/lib/game/sound";
@@ -17,6 +18,7 @@ export function SettingsModal({ open, onClose }: { open: boolean; onClose: () =>
   const { game } = useGame();
   const { t } = useI18n();
   const [confirming, setConfirming] = useState(false);
+  const router = useRouter();
   const close = () => {
     setConfirming(false);
     onClose();
@@ -72,6 +74,19 @@ export function SettingsModal({ open, onClose }: { open: boolean; onClose: () =>
             />
           </button>
         </section>
+
+        <Button
+          variant="soft"
+          className="w-full"
+          data-testid="replay-tour"
+          onClick={() => {
+            dispatch({ type: "SET_TUTORIAL", done: false });
+            close();
+            router.push("/");
+          }}
+        >
+          <Compass className="size-4" /> {t("settings.replayTour")}
+        </Button>
 
         <section className="rounded-2xl border-2 border-coral/30 bg-coral-light/50 p-4">
           {!confirming ? (

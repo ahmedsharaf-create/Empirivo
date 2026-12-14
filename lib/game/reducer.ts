@@ -48,6 +48,7 @@ export type Action =
   | { type: "SET_SOUND"; sound: boolean }
   | { type: "RENAME_BUSINESS"; businessId: BusinessId; name: string }
   | { type: "SET_PLAYER_NAME"; name: string }
+  | { type: "SET_TUTORIAL"; done: boolean }
   | { type: "RESET"; now: number };
 
 export interface ReduceResult {
@@ -410,6 +411,9 @@ function apply(state: GameState, action: Action): ReduceResult {
       events.push({ kind: "success", key: "toast.playerNamed" });
       return { state: { ...state, playerName: name }, events };
     }
+
+    case "SET_TUTORIAL":
+      return state.tutorialDone === action.done ? { state, events } : { state: { ...state, tutorialDone: action.done }, events };
 
     case "SET_SOUND":
       return { state: { ...state, settings: { ...state.settings, sound: action.sound } }, events };

@@ -22,7 +22,7 @@ export function Hud({ onSettings }: { onSettings: () => void }) {
         </div>
 
         {/* Player level + XP */}
-        <div className="flex min-w-0 items-center gap-2" title={t("hud.xp", { xp: num(game.xp), next: num(next) })}>
+        <div className="flex min-w-0 items-center gap-2" data-tour="hud-level" title={t("hud.xp", { xp: num(game.xp), next: num(next) })}>
           <div
             className="relative grid size-11 shrink-0 place-items-center rounded-full"
             style={{ background: `conic-gradient(var(--color-violet) ${xpPct}%, rgb(21 43 53 / 0.1) 0)` }}
@@ -39,6 +39,7 @@ export function Hud({ onSettings }: { onSettings: () => void }) {
           {/* Coins */}
           <div
             className="flex items-center gap-1.5 rounded-full bg-gold-light py-1 pe-3 ps-1.5"
+            data-tour="hud-coins"
             aria-label={`${t("hud.coins")}: ${coins(game.coins)}`}
           >
             <CoinIcon className="size-7" />
@@ -58,6 +59,7 @@ export function Hud({ onSettings }: { onSettings: () => void }) {
           <button
             type="button"
             onClick={onSettings}
+            data-tour="hud-settings"
             className="grid size-11 place-items-center rounded-full bg-navy text-cream transition hover:bg-navy-light focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-navy"
             aria-label={t("hud.settings")}
           >

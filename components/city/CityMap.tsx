@@ -119,6 +119,7 @@ function BuildingLabel({ id, onSelect }: { id: BusinessId; onSelect: (id: Busine
         type="button"
         onClick={() => onSelect(id)}
         data-testid={`building-${id}`}
+        data-tour={`building-${id}`}
         className={`flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-extrabold shadow-[0_3px_0_rgb(21_43_53/0.25)] transition hover:scale-105 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-navy sm:text-sm ${
           b.unlocked ? "bg-paper text-navy" : ready ? "animate-bob bg-gold text-navy" : "bg-navy text-cream"
         }`}

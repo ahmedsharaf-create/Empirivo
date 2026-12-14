@@ -142,6 +142,8 @@ export function sanitizeState(raw: unknown, now: number): GameState {
 
   return {
     version: SAVE_VERSION,
+    // Saves from before the tour existed belong to players who already know the game.
+    tutorialDone: raw.tutorialDone !== false,
     playerName: isValidName(cleanName(raw.playerName)) ? cleanName(raw.playerName) : "",
     coins: num(raw.coins, d.coins),
     gems: int(raw.gems, d.gems),

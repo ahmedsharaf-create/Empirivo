@@ -1,6 +1,6 @@
 # Empirivo: Business Tycoon — Project Status
 
-_Last updated: Milestone 8 (10 challenges, custom names, online rankings; checks: tsc, eslint, 58 unit tests, build, Playwright smoke)_
+_Last updated: Milestone 9 (guided tour for new players; checks: tsc, eslint, 61 unit tests, build, Playwright tour walk-through)_
 
 ## Environment
 - Node.js 22, npm 10. Next.js 16.5 (App Router, `cacheComponents`), React 19.3, TypeScript 5,
@@ -28,9 +28,12 @@ _Last updated: Milestone 8 (10 challenges, custom names, online rankings; checks
   rush, lean budget, wage rise, market leader) with market conditions, difficulty and related lesson;
   players name each business and their empire; Rankings page with weekly league (resets Monday 00:00 UTC),
   country and all-time boards, scored on lifetime profit earned.
+- [x] **M9 Guided tour**: 12-step spotlight tour for new players (HUD, café, management idea, unlocks,
+  Academy, Challenges, Missions, Rankings, Settings, first goal). Skippable (button or Esc), shown once,
+  replayable from Settings, ends by opening the café. Saves from before the tour don't show it.
 
 ## Quality checks (latest run)
-- `npm test`: 58/58 passing (incl. every challenge is solvable and fails at its start, names, rankings helpers) (economy formulas, simulation, reducer, unlocks, offline earnings,
+- `npm test`: 61/61 passing (incl. every challenge is solvable and fails at its start, names, rankings helpers) (economy formulas, simulation, reducer, unlocks, offline earnings,
   save validation/corruption, missions reset, challenges, localization parity).
 - `npm run lint`, `npm run typecheck`: clean. `npm run build`: success, all pages static, `/api/leaderboard` dynamic.
 - Supabase functions tested with temporary rows (insert, wrong token, throttle, impossible score, name cleaning, weekly/country boards), then deleted.

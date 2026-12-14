@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { useI18n, useSnapshot } from "@/lib/game/hooks";
 import { BrandMark } from "@/components/ui/icons";
 import { Hud } from "./Hud";
@@ -8,6 +9,7 @@ import { BottomNav, SideNav } from "./Navigation";
 import { Toasts } from "./Toasts";
 import { OfflineModal } from "./OfflineModal";
 import { SettingsModal } from "./SettingsModal";
+import { Tour } from "./Tour";
 import { ScoreSync } from "@/components/rankings/ScoreSync";
 
 function Splash() {
@@ -31,6 +33,7 @@ export function GameShell({ children }: { children: ReactNode }) {
   const snap = useSnapshot();
   const { t } = useI18n();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const pathname = usePathname();
 
   if (!snap) {
     return (
@@ -56,6 +59,8 @@ export function GameShell({ children }: { children: ReactNode }) {
       <Toasts />
       <OfflineModal />
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+      {/* New players get a guided tour of the Empire screen (after any offline popup). */}
+      {!snap.game.tutorialDone && pathname === "/" && !snap.game.pendingOffline && !settingsOpen && <Tour />}
     </div>
   );
 }

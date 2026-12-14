@@ -169,6 +169,8 @@ export interface GameState {
   version: number;
   /** Empire / player name shown in rankings ("" = not chosen yet). */
   playerName: string;
+  /** Whether the guided tour for new players was finished or skipped. */
+  tutorialDone: boolean;
   coins: number;
   gems: number;
   xp: number;

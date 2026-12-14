@@ -27,6 +27,7 @@ export function createInitialState(now: number): GameState {
   return {
     version: SAVE_VERSION,
     playerName: "",
+    tutorialDone: false,
     coins: STARTING.coins,
     gems: STARTING.gems,
     xp: STARTING.xp,
